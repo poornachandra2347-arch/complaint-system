@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{layout/base :: head('Admin Dashboard - Civic Complaint System')}"></head>
+<body>
+    <nav th:replace="~{layout/base :: navbar}"></nav>
+
+    <div class="container">
+        <h2 style="margin-bottom: 1rem; color: #2c3e50;">Admin Dashboard</h2>
+        <p style="margin-bottom: 2rem; color: #7f8c8d;">Overview of all civic complaints</p>
+
+        <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+
+        <!-- Statistics Cards -->
+        <div class="stats-grid">
+            <div class="stat-card" style="border-left: 4px solid #2c3e50;">
+                <div class="stat-number" th:text="${totalComplaints}">0</div>
+                <div class="stat-label">Total Complaints</div>
+            </div>
+            <div class="stat-card" style="border-left: 4px solid #95a5a6;">
+                <div class="stat-number" style="color: #95a5a6;" th:text="${submittedCount}">0</div>
+                <div class="stat-label">Submitted</div>
+            </div>
+            <div class="stat-card" style="border-left: 4px solid #3498db;">
+                <div class="stat-number" style="color: #3498db;" th:text="${inProgressCount}">0</div>
+                <div class="stat-label">In Progress</div>
+            </div>
+            <div class="stat-card" style="border-left: 4px solid #e74c3c;">
+                <div class="stat-number" style="color: #e74c3c;" th:text="${delayedCount}">0</div>
+                <div class="stat-label">Delayed</div>
+            </div>
+            <div class="stat-card" style="border-left: 4px solid #27ae60;">
+                <div class="stat-number" style="color: #27ae60;" th:text="${resolvedCount}">0</div>
+                <div class="stat-label">Resolved</div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3 style="margin-bottom: 1rem;">Quick Actions</h3>
+            <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                <a href="/admin/complaints" class="btn btn-primary">View All Complaints</a>
+                <a href="/admin/complaints?status=SUBMITTED" class="btn btn-warning">View New Submissions</a>
+                <a href="/admin/complaints?status=IN_PROGRESS" class="btn btn-success">View In Progress</a>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3 style="margin-bottom: 1rem;">Status Guide</h3>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+                <div style="padding: 1rem; background: #f8f9fa; border-radius: 4px;">
+                    <span class="badge badge-submitted">SUBMITTED</span>
+                    <p style="margin-top: 0.5rem; font-size: 0.9rem; color: #666;">Complaint received, awaiting review</p>
+                </div>
+                <div style="padding: 1rem; background: #f8f9fa; border-radius: 4px;">
+                    <span class="badge badge-in-progress">IN PROGRESS</span>
+                    <p style="margin-top: 0.5rem; font-size: 0.9rem; color: #666;">Issue is being addressed</p>
+                </div>
+                <div style="padding: 1rem; background: #f8f9fa; border-radius: 4px;">
+                    <span class="badge badge-delayed">DELAYED</span>
+                    <p style="margin-top: 0.5rem; font-size: 0.9rem; color: #666;">Resolution delayed due to issues</p>
+                </div>
+                <div style="padding: 1rem; background: #f8f9fa; border-radius: 4px;">
+                    <span class="badge badge-resolved">RESOLVED</span>
+                    <p style="margin-top: 0.5rem; font-size: 0.9rem; color: #666;">Issue has been resolved</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer th:replace="~{layout/base :: footer}"></footer>
+</body>
+</html>

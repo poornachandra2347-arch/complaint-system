@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head('Complaint Details - Civic Complaint System')}"></head>
+<body>
+    <nav th:replace="~{layout/base :: navbar}"></nav>
+
+    <div class="container">
+        <h2 style="margin-bottom: 1rem; color: #2c3e50;">Complaint Details</h2>
+
+        <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+        <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+
+        <div class="card">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.5rem;">
+                <div>
+                    <span class="badge"
+                          th:classappend="${'badge-' + #strings.toLowerCase(#strings.replace(complaint.status, '_', '-'))}"
+                          th:text="${#strings.replace(complaint.status, '_', ' ')}"
+                          style="font-size: 1rem; padding: 0.6rem 1.2rem;">Status</span>
+                </div>
+                <div th:if="${canEdit}">
+                    <a th:href="@{/complaints/{id}/edit(id=${complaint.id})}" class="btn btn-warning">Edit Complaint</a>
+                </div>
+            </div>
+
+            <div class="detail-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+                <div>
+                    <h4 style="color: #7f8c8d; font-size: 0.9rem; margin-bottom: 0.5rem;">COMPLAINT ID</h4>
+                    <p style="font-size: 1.2rem; font-weight: 600;" th:text="'#' + ${complaint.id}">#123</p>
+                </div>
+                <div>
+                    <h4 style="color: #7f8c8d; font-size: 0.9rem; margin-bottom: 0.5rem;">SUBMITTED ON</h4>
+                    <p th:text="${#temporals.format(complaint.createdAt, 'dd MMMM yyyy, HH:mm')}">Date</p>
+                </div>
+                <div>
+                    <h4 style="color: #7f8c8d; font-size: 0.9rem; margin-bottom: 0.5rem;">CATEGORY</h4>
+                    <p th:text="${#strings.replace(complaint.category, '_', ' ')}">Category</p>
+                </div>
+                <div>
+                    <h4 style="color: #7f8c8d; font-size: 0.9rem; margin-bottom: 0.5rem;">LAST UPDATED</h4>
+                    <p th:text="${complaint.updatedAt != null} ? ${#temporals.format(complaint.updatedAt, 'dd MMMM yyyy, HH:mm')} : 'Not updated yet'">Date</p>
+                </div>
+            </div>
+
+            <div style="margin-top: 1.5rem;">
+                <h4 style="color: #7f8c8d; font-size: 0.9rem; margin-bottom: 0.5rem;">TITLE</h4>
+                <p style="font-size: 1.1rem; font-weight: 600;" th:text="${complaint.title}">Title</p>
+            </div>
+
+            <div style="margin-top: 1.5rem;">
+                <h4 style="color: #7f8c8d; font-size: 0.9rem; margin-bottom: 0.5rem;">LOCATION</h4>
+                <p th:text="${complaint.location}">Location</p>
+            </div>
+
+            <div style="margin-top: 1.5rem;">
+                <h4 style="color: #7f8c8d; font-size: 0.9rem; margin-bottom: 0.5rem;">DESCRIPTION</h4>
+                <p style="line-height: 1.8; white-space: pre-wrap;" th:text="${complaint.description}">Description</p>
+            </div>
+
+            <div th:if="${complaint.resolvedAt}" style="margin-top: 1.5rem;">
+                <h4 style="color: #7f8c8d; font-size: 0.9rem; margin-bottom: 0.5rem;">RESOLVED ON</h4>
+                <p th:text="${#temporals.format(complaint.resolvedAt, 'dd MMMM yyyy, HH:mm')}">Date</p>
+            </div>
+
+            <div th:if="${complaint.adminRemarks}" style="margin-top: 1.5rem; padding: 1rem; background: #e8f5e9; border-radius: 4px;">
+                <h4 style="color: #27ae60; font-size: 0.9rem; margin-bottom: 0.5rem;">
+                    <i class="icon">&#128172;</i> ADMIN REMARKS
+                </h4>
+                <p style="font-style: italic;" th:text="${complaint.adminRemarks}">Remarks</p>
+            </div>
+        </div>
+
+        <div style="margin-top: 1rem;">
+            <a th:href="@{/complaints/my-complaints}" class="btn btn-primary">&larr; Back to My Complaints</a>
+        </div>
+    </div>
+
+    <footer th:replace="~{layout/base :: footer}"></footer>
+</body>
+</html>

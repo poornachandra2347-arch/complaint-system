@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head('Complaint Details - Admin - Civic Complaint System')}"></head>
+<body>
+    <nav th:replace="~{layout/base :: navbar}"></nav>
+
+    <div class="container">
+        <h2 style="margin-bottom: 1rem; color: #2c3e50;">Complaint Details</h2>
+
+        <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+        <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+
+        <div class="content-wrapper">
+            <!-- Sidebar -->
+            <aside class="sidebar">
+                <h3>Statistics</h3>
+                <div style="margin-bottom: 1.5rem;">
+                    <div style="display: flex; justify-content: space-between; padding: 0.75rem 0; border-bottom: 1px solid #eee;">
+                        <span>Total</span>
+                        <strong th:text="${totalComplaints}">0</strong>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; padding: 0.75rem 0; border-bottom: 1px solid #eee;">
+                        <span>Submitted</span>
+                        <strong style="color: #95a5a6;" th:text="${submittedCount}">0</strong>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; padding: 0.75rem 0; border-bottom: 1px solid #eee;">
+                        <span>In Progress</span>
+                        <strong style="color: #3498db;" th:text="${inProgressCount}">0</strong>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; padding: 0.75rem 0; border-bottom: 1px solid #eee;">
+                        <span>Delayed</span>
+                        <strong style="color: #e74c3c;" th:text="${delayedCount}">0</strong>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; padding: 0.75rem 0;">
+                        <span>Resolved</span>
+                        <strong style="color: #27ae60;" th:text="${resolvedCount}">0</strong>
+                    </div>
+                </div>
+
+                <a th:href="@{/admin/complaints}" class="btn btn-primary" style="width: 100%;">&larr; Back to List</a>
+            </aside>
+
+            <!-- Main Content -->
+            <div>
+                <div class="card">
+                    <!-- Status Badge -->
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                        <span class="badge"
+                              th:classappend="${'badge-' + #strings.toLowerCase(#strings.replace(complaint.status, '_', '-'))}"
+                              th:text="${#strings.replace(complaint.status, '_', ' ')}"
+                              style="font-size: 1rem; padding: 0.6rem 1.2rem;">Status</span>
+                        <span th:if="${complaint.assignedAdmin}">
+                            Assigned to: <strong th:text="${complaint.assignedAdmin.fullName}">Admin</strong>
+                        </span>
+                    </div>
+
+                    <!-- Status Update Form -->
+                    <div style="background: #f8f9fa; padding: 1rem; border-radius: 4px; margin-bottom: 1.5rem;">
+                        <h4 style="margin-bottom: 1rem;">Update Status</h4>
+                        <form th:action="@{/admin/complaints/{id}/status(id=${complaint.id})}" method="post">
+                            <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                                <select name="status" class="form-control" style="width: auto; min-width: 200px;">
+                                    <option th:each="s : ${statuses}"
+                                            th:value="${s}"
+                                            th:text="${#strings.replace(s, '_', ' ')}"
+                                            th:selected="${s == complaint.status}">
+                                    </option>
+                                </select>
+                                <input type="text" name="remarks" class="form-control" style="flex: 1; min-width: 200px;"
+                                       placeholder="Optional remarks...">
+                                <button type="submit" class="btn btn-success">Update Status</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Complaint Info -->
+                    <div class="detail-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+                        <div>
+                            <h4 style="color: #7f8c8d; font-size: 0.9rem; margin-bottom: 0.5rem;">COMPLAINT ID</h4>
+                            <p style="font-size: 1.2rem; font-weight: 600;" th:text="'#' + ${complaint.id}">#123</p>
+                        </div>
+                        <div>
+                            <h4 style="color: #7f8c8d; font-size: 0.9rem; margin-bottom: 0.5rem;">SUBMITTED ON</h4>
+                            <p th:text="${#temporals.format(complaint.createdAt, 'dd MMMM yyyy, HH:mm')}">Date</p>
+                        </div>
+                        <div>
+                            <h4 style="color: #7f8c8d; font-size: 0.9rem; margin-bottom: 0.5rem;">CATEGORY</h4>
+                            <p th:text="${#strings.replace(complaint.category, '_', ' ')}">Category</p>
+                        </div>
+                        <div>
+                            <h4 style="color: #7f8c8d; font-size: 0.9rem; margin-bottom: 0.5rem;">LAST UPDATED</h4>
+                            <p th:text="${complaint.updatedAt != null} ? ${#temporals.format(complaint.updatedAt, 'dd MMMM yyyy, HH:mm')} : 'Not updated yet'">Date</p>
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 1.5rem; padding: 1rem; background: #f0f8ff; border-radius: 4px;">
+                        <h4 style="color: #2c3e50; font-size: 0.9rem; margin-bottom: 0.5rem;">SUBMITTED BY</h4>
+                        <p><strong th:text="${complaint.citizen.fullName}">Name</strong></p>
+                        <p style="font-size: 0.9rem; color: #666;" th:text="${complaint.citizen.email}">Email</p>
+                        <p style="font-size: 0.9rem; color: #666;" th:if="${complaint.citizen.phoneNumber}" th:text="${complaint.citizen.phoneNumber}">Phone</p>
+                    </div>
+
+                    <div style="margin-top: 1.5rem;">
+                        <h4 style="color: #7f8c8d; font-size: 0.9rem; margin-bottom: 0.5rem;">TITLE</h4>
+                        <p style="font-size: 1.1rem; font-weight: 600;" th:text="${complaint.title}">Title</p>
+                    </div>
+
+                    <div style="margin-top: 1.5rem;">
+                        <h4 style="color: #7f8c8d; font-size: 0.9rem; margin-bottom: 0.5rem;">LOCATION</h4>
+                        <p th:text="${complaint.location}">Location</p>
+                    </div>
+
+                    <div style="margin-top: 1.5rem;">
+                        <h4 style="color: #7f8c8d; font-size: 0.9rem; margin-bottom: 0.5rem;">DESCRIPTION</h4>
+                        <p style="line-height: 1.8; white-space: pre-wrap;" th:text="${complaint.description}">Description</p>
+                    </div>
+
+                    <div th:if="${complaint.resolvedAt}" style="margin-top: 1.5rem;">
+                        <h4 style="color: #7f8c8d; font-size: 0.9rem; margin-bottom: 0.5rem;">RESOLVED ON</h4>
+                        <p th:text="${#temporals.format(complaint.resolvedAt, 'dd MMMM yyyy, HH:mm')}">Date</p>
+                    </div>
+
+                    <div th:if="${complaint.adminRemarks}" style="margin-top: 1.5rem; padding: 1rem; background: #fff3cd; border-radius: 4px;">
+                        <h4 style="color: #856404; font-size: 0.9rem; margin-bottom: 0.5rem;">
+                            ADMIN REMARKS
+                            <span th:if="${complaint.assignedAdmin}" th:text="' - ' + ${complaint.assignedAdmin.fullName}" style="font-weight: normal;"></span>
+                        </h4>
+                        <p th:text="${complaint.adminRemarks}">Remarks</p>
+                    </div>
+
+                    <!-- Add Remarks Form -->
+                    <div th:if="${!complaint.adminRemarks}" style="margin-top: 1.5rem; background: #f8f9fa; padding: 1rem; border-radius: 4px;">
+                        <h4 style="margin-bottom: 1rem;">Add Remarks</h4>
+                        <form th:action="@{/admin/complaints/{id}/remarks(id=${complaint.id})}" method="post">
+                            <div class="form-group">
+                                <textarea name="remarks" class="form-control" required placeholder="Enter your remarks about this complaint..."></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-primary">Add Remarks</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer th:replace="~{layout/base :: footer}"></footer>
+</body>
+</html>

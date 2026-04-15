@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{layout/base :: head('My Complaints - Civic Complaint System')}"></head>
+<body>
+    <nav th:replace="~{layout/base :: navbar}"></nav>
+
+    <div class="container">
+        <h2 style="margin-bottom: 1rem; color: #2c3e50;">My Complaints</h2>
+
+        <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+        <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+
+        <!-- Statistics -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-number" th:text="${totalComplaints}">0</div>
+                <div class="stat-label">Total Complaints</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" style="color: #95a5a6;" th:text="${submittedCount}">0</div>
+                <div class="stat-label">Submitted</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" style="color: #3498db;" th:text="${inProgressCount}">0</div>
+                <div class="stat-label">In Progress</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" style="color: #e74c3c;" th:text="${delayedCount}">0</div>
+                <div class="stat-label">Delayed</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" style="color: #27ae60;" th:text="${resolvedCount}">0</div>
+                <div class="stat-label">Resolved</div>
+            </div>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+            <div>
+                <form th:action="@{/complaints/filter}" method="get" class="filter-form" style="margin: 0;">
+                    <select name="status" class="form-control" style="width: auto;">
+                        <option value="ALL" th:selected="${statusFilter} == 'ALL'">All Status</option>
+                        <option value="SUBMITTED" th:selected="${statusFilter} == 'SUBMITTED'">Submitted</option>
+                        <option value="IN_PROGRESS" th:selected="${statusFilter} == 'IN_PROGRESS'">In Progress</option>
+                        <option value="DELAYED" th:selected="${statusFilter} == 'DELAYED'">Delayed</option>
+                        <option value="RESOLVED" th:selected="${statusFilter} == 'RESOLVED'">Resolved</option>
+                    </select>
+                    <button type="submit" class="btn btn-primary">Filter</button>
+                    <a th:href="@{/complaints/my-complaints}" class="btn btn-warning">Clear</a>
+                </form>
+            </div>
+            <a href="/complaints/new" class="btn btn-success">+ New Complaint</a>
+        </div>
+
+        <div class="card">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Title</th>
+                        <th>Category</th>
+                        <th>Location</th>
+                        <th>Status</th>
+                        <th>Submitted</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="complaint : ${complaints}">
+                        <td th:text="${complaint.id}">1</td>
+                        <td th:text="${complaint.title}">Title</td>
+                        <td th:text="${#strings.replace(complaint.category, '_', ' ')}">Category</td>
+                        <td th:text="${complaint.location}">Location</td>
+                        <td>
+                            <span class="badge"
+                                  th:classappend="${'badge-' + #strings.toLowerCase(#strings.replace(complaint.status, '_', '-'))}"
+                                  th:text="${#strings.replace(complaint.status, '_', ' ')}">Status</span>
+                        </td>
+                        <td th:text="${#temporals.format(complaint.createdAt, 'dd MMM yyyy HH:mm')}">Date</td>
+                        <td>
+                            <a th:href="@{/complaints/{id}(id=${complaint.id})}" class="btn btn-primary" style="padding: 0.4rem 0.8rem; font-size: 0.9rem;">View</a>
+                            <a th:if="${complaint.canBeEdited()}"
+                               th:href="@{/complaints/{id}/edit(id=${complaint.id})}"
+                               class="btn btn-warning" style="padding: 0.4rem 0.8rem; font-size: 0.9rem;">Edit</a>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(complaints)}">
+                        <td colspan="7" style="text-align: center; padding: 2rem; color: #7f8c8d;">
+                            No complaints found. <a href="/complaints/new">Submit your first complaint</a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <footer th:replace="~{layout/base :: footer}"></footer>
+</body>
+</html>

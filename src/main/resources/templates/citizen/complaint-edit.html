@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head('Edit Complaint - Civic Complaint System')}"></head>
+<body>
+    <nav th:replace="~{layout/base :: navbar}"></nav>
+
+    <div class="container">
+        <h2 style="margin-bottom: 1rem; color: #2c3e50;">Edit Complaint</h2>
+
+        <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+
+        <div class="card" style="max-width: 800px;">
+            <div class="alert alert-info" style="margin-bottom: 1.5rem;">
+                <strong>Note:</strong> You can only edit complaints while they are in "Submitted" status.
+            </div>
+
+            <form th:action="@{/complaints/{id}/edit(id=${complaint.id})}" th:object="${complaint}" method="post">
+                <div class="form-group">
+                    <label for="title">Complaint Title *</label>
+                    <input type="text" id="title" th:field="*{title}" class="form-control" required>
+                    <div th:if="${#fields.hasErrors('title')}" th:errors="*{title}" class="text-danger"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="category">Category *</label>
+                    <select id="category" th:field="*{category}" class="form-control" required>
+                        <option th:each="cat : ${categories}"
+                                th:value="${cat}"
+                                th:text="${#strings.replace(cat, '_', ' ')}"
+                                th:selected="${cat == complaint.category}">
+                        </option>
+                    </select>
+                    <div th:if="${#fields.hasErrors('category')}" th:errors="*{category}" class="text-danger"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="location">Location *</label>
+                    <input type="text" id="location" th:field="*{location}" class="form-control" required>
+                    <div th:if="${#fields.hasErrors('location')}" th:errors="*{location}" class="text-danger"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="description">Description *</label>
+                    <textarea id="description" th:field="*{description}" class="form-control" required></textarea>
+                    <div th:if="${#fields.hasErrors('description')}" th:errors="*{description}" class="text-danger"></div>
+                </div>
+
+                <div style="display: flex; gap: 1rem;">
+                    <a th:href="@{/complaints/{id}(id=${complaint.id})}" class="btn btn-danger">Cancel</a>
+                    <button type="submit" class="btn btn-success">Update Complaint</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <footer th:replace="~{layout/base :: footer}"></footer>
+</body>
+</html>
